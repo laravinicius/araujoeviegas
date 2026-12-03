@@ -1,0 +1,16 @@
+{% extends 'catalogo/admin_base.html' %}
+{% block admin_page_title %}Excluir relógio{% endblock %}
+{% block main_class %}form-main{% endblock %}
+{% block content %}
+  <a class="back-link" href="{% url 'admin_index' %}"><span aria-hidden="true">←</span> Relógios</a>
+  <h1>Excluir relógio</h1>
+  <form method="post" class="admin-panel admin-form">
+    {% csrf_token %}
+    {{ form.revision }}
+    <p>Excluir <strong>{{ watch.name }}</strong> e suas mídias? A exclusão é definitiva.</p>
+    <div class="form-actions">
+      <a class="button secondary" href="{% url 'admin_index' %}">Cancelar</a>
+      <button class="button danger" type="submit">Excluir relógio</button>
+    </div>
+  </form>
+{% endblock %}

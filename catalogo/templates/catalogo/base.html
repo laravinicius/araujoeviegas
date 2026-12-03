@@ -1,0 +1,19 @@
+{% load static %}
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#142235">
+  <title>{% block title %}Araujo e Viegas | Relógios • Semijoias • Acessórios{% endblock %}</title>
+  <link rel="icon" type="image/x-icon" href="{% static 'catalogo/favicon.ico' %}">
+  <link rel="icon" type="image/svg+xml" sizes="any" href="{% static 'catalogo/favicon.svg' %}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'catalogo/apple-touch-icon.png' %}">
+  <link rel="stylesheet" href="{% static 'catalogo/site.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#conteudo">Ir ao conteúdo</a>
+  {% block body %}{% endblock %}
+</body>
+</html>

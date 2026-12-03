@@ -1,0 +1,53 @@
+<form class="collection-tools" id="filtros-colecao" method="get" action="{{ catalog_path }}#filtros-colecao"
+      aria-label="Busca e filtros da coleção" tabindex="-1" data-catalog-filters>
+  {% for field in filters.hidden_fields %}
+    {% if field.value and not field.errors %}{{ field }}{% endif %}
+  {% endfor %}
+  <div class="collection-search">
+    <div class="form-field search-field">
+      {{ filters.q.label_tag }}
+      <div class="search-input">
+        <span class="search-icon" aria-hidden="true"></span>
+        {{ filters.q }}
+      </div>
+      {{ filters.q.errors }}
+    </div>
+    <button class="button primary search-submit" type="submit">Pesquisar</button>
+  </div>
+  <div class="collection-toolbar">
+    <div class="filter-shortcuts" data-filter-shortcuts hidden>
+      <button class="button secondary filter-open" type="button" aria-haspopup="dialog" aria-controls="painel-filtros"
+              data-filter-open="">Filtros</button>
+      {% for group in filter_groups %}
+        <button class="button secondary filter-shortcut" type="button" aria-haspopup="dialog" aria-controls="painel-filtros"
+                data-filter-open="{{ group.name }}">{{ group.label }}</button>
+      {% endfor %}
+    </div>
+    <div class="collection-order">
+      {{ filters.ordem.label_tag }}
+      {{ filters.ordem }}
+      <button class="button secondary" type="submit" data-order-submit>Aplicar ordem</button>
+    </div>
+  </div>
+
+  <div class="filter-panel" data-filter-panel>
+    <div class="filter-panel-header">
+      <h3 id="filter-panel-title">Filtros</h3>
+      <button class="filter-panel-close" type="button" aria-label="Fechar filtros" data-filter-close hidden></button>
+    </div>
+    <div class="filter-panel-body" data-filter-body>
+      {% for group in filter_groups %}
+        {% include "catalogo/catalog_facet.html" with group=group only %}
+      {% endfor %}
+    </div>
+    <div class="filter-panel-actions">
+      <button class="button secondary" type="button" data-filter-reset hidden>Limpar seleção</button>
+      <button class="button primary" type="submit" data-filter-apply>Filtrar</button>
+      <span class="visually-hidden" role="status" data-filter-preview-status></span>
+    </div>
+  </div>
+  <dialog class="filter-dialog" id="painel-filtros" aria-labelledby="filter-panel-title" data-filter-dialog></dialog>
+</form>
+<p class="collection-update-error" data-filter-error hidden>
+  <span role="status">Não foi possível atualizar a coleção.</span> <a data-filter-retry>Tentar novamente</a>
+</p>

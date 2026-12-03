@@ -1,0 +1,15 @@
+<details class="facet-group" data-facet-group="{{ group.name }}"{% if group.selected %} open{% endif %}>
+  <summary>{{ group.label }}</summary>
+  <fieldset>
+    <legend class="visually-hidden">{{ group.label }}</legend>
+    {% for option in group.options %}
+      <label class="facet-option">
+        <input type="checkbox" name="{{ group.name }}" value="{{ option.value }}"{% if option.selected %} checked{% endif %}>
+        <span>{{ option.label }}</span>
+        <span class="facet-count" data-facet-count>({{ option.count }})</span>
+      </label>
+    {% empty %}
+      <p class="facet-empty">Nenhum modelo cadastrado.</p>
+    {% endfor %}
+  </fieldset>
+</details>

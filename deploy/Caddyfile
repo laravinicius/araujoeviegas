@@ -1,0 +1,38 @@
+{
+	servers {
+		trusted_proxies static {$CATALOG_TRUSTED_PROXY:127.0.0.1/32}
+		trusted_proxies_strict
+	}
+}
+
+{$CATALOG_ADDRESS:http://:8080} {
+	route {
+		@outside_proxy not remote_ip {$CATALOG_ALLOWED_INGRESS:0.0.0.0/0 ::/0}
+		respond @outside_proxy 403
+		header X-Content-Type-Options nosniff
+
+		request_body {
+			max_size 128MiB
+		}
+
+		@media path_regexp media ^/media/[0-9a-f]{32}\.(webp|mp4)$
+		handle @media {
+			route {
+				forward_auth app:8000 {
+					uri /_media-auth
+				}
+				uri strip_prefix /media
+				root * /srv/media
+				header Cache-Control "private, no-store"
+				file_server
+			}
+		}
+
+		@private path /media /media/* /_media-auth /_media-auth/*
+		respond @private 404
+
+		reverse_proxy app:8000 {
+			header_up X-Catalog-Client-IP {client_ip}
+		}
+	}
+}

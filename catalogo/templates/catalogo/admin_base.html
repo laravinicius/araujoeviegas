@@ -1,0 +1,28 @@
+{% extends 'catalogo/base.html' %}
+{% block title %}{% block admin_page_title %}{% endblock %} | Araujo &amp; Viegas{% endblock %}
+{% block body_class %}admin-body{% endblock %}
+{% block body %}
+  <header class="admin-header">
+    <div class="shell admin-header-inner">
+      <a class="wordmark" href="{% url 'admin_index' %}">
+        {% include "catalogo/wordmark.html" %}
+      </a>
+      <nav class="admin-nav" aria-label="Administração">
+        <a href="{% url 'catalog' %}">Ver vitrine</a>
+        {% if user.is_staff %}
+          <a href="{% url 'admin_brands' %}"{% if request.resolver_match.url_name == 'admin_brands' %} aria-current="page"{% endif %}>Marcas</a>
+          <a href="{% url 'admin_password' %}">Alterar senha</a>
+          <form method="post" action="{% url 'admin_logout' %}">
+            {% csrf_token %}<button class="text-button" type="submit">Sair</button>
+          </form>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  <main id="conteudo" class="shell admin-main {% block main_class %}{% endblock %}">
+    {% for message in messages %}
+      <p class="notice {{ message.tags }}" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+{% endblock %}

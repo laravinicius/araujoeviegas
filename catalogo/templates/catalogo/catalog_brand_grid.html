@@ -1,0 +1,14 @@
+<ul class="brand-grid">
+  {% for brand in brand_links %}
+    <li>
+      <a class="brand-grid-link" href="{{ brand.url }}" data-brand-line="{{ brand.name }}"{% if brand.slug %} data-brand-slug="{{ brand.slug }}"{% endif %}>
+        {% if brand.preview_src %}
+          <img class="brand-grid-logo{% if brand.dark_background %} brand-strip-logo-light{% endif %}"
+               src="{{ brand.preview_src }}"{% if brand.srcset %} srcset="{{ brand.srcset }}" sizes="120px"{% endif %}
+               alt="" width="120" height="44" loading="lazy" decoding="async">
+        {% endif %}
+        <span>{{ brand.name }}</span>
+      </a>
+    </li>
+  {% endfor %}
+</ul>

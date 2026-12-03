@@ -1,0 +1,32 @@
+{% extends "catalogo/base.html" %}
+{% load static %}
+{% block title %}{{ watch.name }} | Araujo e Viegas{% endblock %}
+{% block head %}
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{{ watch.name }}">
+  <meta property="og:description" content="{{ summary|default:'Araujo e Viegas' }}">
+  <meta property="og:url" content="{{ page_url }}">
+  {% if cover_url %}
+    <meta property="og:image" content="{{ cover_url }}">
+    <meta property="og:image:alt" content="{{ watch.name }}">
+  {% endif %}
+  <script src="{% static 'catalogo/catalog.js' %}" defer></script>
+{% endblock %}
+{% block body %}
+  <header class="public-header">
+    <div class="shell public-header-inner">
+      <a class="wordmark" href="{% url 'catalog' %}">{% include "catalogo/wordmark.html" %}</a>
+    </div>
+  </header>
+  <main class="shell collection watch-detail" id="conteudo">
+    <a class="back-link" href="{% url 'catalog' %}#colecao"><span aria-hidden="true">←</span> Ver catálogo completo</a>
+    <h1 class="collection-brand-title">{{ watch.name }}</h1>
+    <div class="watch-detail-content" data-watch-detail>
+      {% include "catalogo/watch_gallery.html" with watch=watch gallery=watch.gallery only %}
+      <div class="watch-detail-specs">
+        {% include "catalogo/watch_specs.html" with watch=watch only %}
+        {% include "catalogo/watch_contact.html" with watch=watch whatsapp_url=whatsapp_url only %}
+      </div>
+    </div>
+  </main>
+{% endblock %}

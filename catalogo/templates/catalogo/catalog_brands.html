@@ -1,0 +1,20 @@
+<nav class="brand-strip" aria-label="Navegar por marca" data-brand-strip>
+  <button class="brand-strip-arrow" type="button" aria-label="Marcas anteriores" aria-controls="marcas-colecao"
+          data-brand-scroll="-1" hidden></button>
+  <ul class="brand-strip-track" id="marcas-colecao" data-brand-track>
+    {% for brand in brand_links %}
+      <li>
+        <a class="brand-strip-link" href="{{ brand.url }}"
+           data-brand-value="{{ brand.value }}" data-brand-slug="{{ brand.slug }}"{% if brand.selected %} data-selected{% endif %}
+           data-brand-line="{{ brand.name }}">
+          <img class="brand-strip-logo{% if brand.dark_background %} brand-strip-logo-light{% endif %}"
+               src="{{ brand.preview_src }}"{% if brand.srcset %} srcset="{{ brand.srcset }}" sizes="116px"{% endif %}
+               alt="{{ brand.name }}" width="132" height="44" decoding="async">
+          <span class="visually-hidden" data-brand-selected{% if not brand.selected %} hidden{% endif %}> (selecionada)</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ul>
+  <button class="brand-strip-arrow" type="button" aria-label="Próximas marcas" aria-controls="marcas-colecao"
+          data-brand-scroll="1" hidden></button>
+</nav>

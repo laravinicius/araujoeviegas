@@ -1,0 +1,13 @@
+{% if watch.brand or watch.line or watch.model or watch.gender %}
+  <dl class="watch-specs">
+    {% if watch.brand %}<div><dt>Marca</dt><dd>{{ watch.brand }}</dd></div>{% endif %}
+    {% if watch.line %}<div><dt>Linha</dt><dd>{{ watch.get_line_display }}</dd></div>{% endif %}
+    {% if watch.model %}<div><dt>Modelo</dt><dd>{{ watch.model }}</dd></div>{% endif %}
+    {% if watch.gender %}<div><dt>Gênero</dt><dd>{{ watch.get_gender_display }}</dd></div>{% endif %}
+  </dl>
+{% endif %}
+{% if watch.details %}
+  <p class="watch-description">{{ watch.details }}</p>
+{% elif not watch.brand and not watch.line and not watch.model and not watch.gender %}
+  <p class="watch-description">Ainda não há detalhes cadastrados.</p>
+{% endif %}

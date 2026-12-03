@@ -1,0 +1,37 @@
+{% with photos=gallery.photo|length videos=gallery.video|length %}
+  {% with gallery_id=watch.pk|stringformat:"s" %}
+    <div class="watch-gallery">
+      {% if photos|add:videos > 1 %}
+        <div class="watch-arrows" hidden>
+          <button class="watch-arrow" type="button" data-step="-1" aria-disabled="true"
+                  aria-controls="watch-gallery-{{ gallery_id }}{% if in_dialog %}-dialog{% endif %}" aria-label="Mídia anterior de {{ watch.name }}"></button>
+          <button class="watch-arrow" type="button" data-step="1"
+                  aria-controls="watch-gallery-{{ gallery_id }}{% if in_dialog %}-dialog{% endif %}" aria-label="Próxima mídia de {{ watch.name }}"></button>
+          <span class="watch-gallery-status" role="status" aria-atomic="true"></span>
+        </div>
+      {% endif %}
+      <div class="watch-slides" id="watch-gallery-{{ gallery_id }}{% if in_dialog %}-dialog{% endif %}" role="group"
+           aria-label="Galeria de {{ watch.name }}"{% if photos|add:videos > 1 %} tabindex="0"{% endif %}>
+        {% for photo in gallery.photo %}
+          <div class="watch-slide" data-label="Foto {{ forloop.counter }} de {{ photos }}">
+            <img src="{{ photo.src }}" alt="{{ watch.name }} — foto {{ forloop.counter }}" loading="lazy" decoding="async"
+                 {% if photo.srcset %}srcset="{{ photo.srcset }}"
+                 sizes="auto, {% if in_dialog %}min(92vw, 46rem){% else %}(max-width: 56rem) 45vw, (max-width: 64rem) and (pointer: coarse) 45vw, min(29vw, 28rem){% endif %}"{% endif %}>
+            <p class="watch-media-error" hidden>Não foi possível carregar a foto.</p>
+          </div>
+        {% endfor %}
+        {% for video in gallery.video %}
+          <div class="watch-slide" data-label="Vídeo {{ forloop.counter }} de {{ videos }}">
+            <div class="watch-video">
+              <video src="{{ video.src }}"{% if video.poster %} poster="{{ video.poster }}"{% endif %}
+                     muted playsinline preload="none" aria-label="{{ watch.name }} — vídeo {{ forloop.counter }}"></video>
+              <button class="watch-player-button" type="button" aria-label="Reproduzir vídeo" hidden></button>
+            </div>
+            <p class="watch-media-error" hidden>Não foi possível reproduzir o vídeo.</p>
+          </div>
+        {% endfor %}
+        {% if not photos and not videos %}<p class="watch-media-error">Mídia indisponível.</p>{% endif %}
+      </div>
+    </div>
+  {% endwith %}
+{% endwith %}

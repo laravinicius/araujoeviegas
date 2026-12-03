@@ -1,0 +1,11 @@
+<nav class="collection-lines" aria-label="Linha" data-line-options{% if awaiting_line %} data-awaiting-line{% endif %}{% if not line_links %} hidden{% endif %}>
+  {% if line_links %}
+    <p class="collection-lines-label">{% if awaiting_line %}Escolha uma linha{% else %}Linha{% endif %}</p>
+    <div class="collection-line-links">
+      {% for option in line_links %}
+        <a class="button {% if option.selected %}primary{% else %}secondary{% endif %}" href="{{ option.url }}"
+           data-line-value="{{ option.value }}"{% if option.selected %} aria-current="true"{% endif %}>{{ option.label }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
+</nav>

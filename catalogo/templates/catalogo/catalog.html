@@ -1,0 +1,102 @@
+{% extends 'catalogo/base.html' %}
+{% load static %}
+{% block title %}{% if catalog_brand %}{{ catalog_brand.name }} | Araujo e Viegas{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block head %}
+  <script src="{% static 'catalogo/catalog.js' %}" defer></script>
+{% endblock %}
+{% block body %}
+  <header class="public-header">
+    <div class="shell public-header-inner">
+      <a class="wordmark" href="{% url 'catalog' %}">
+        {% include "catalogo/wordmark.html" %}
+      </a>
+    </div>
+  </header>
+
+  <main id="conteudo">
+    {% if brands_page %}
+    <section class="shell collection brand-home" id="marcas" aria-labelledby="brand-home-title">
+      <div class="brand-home-heading">
+        <h1 id="brand-home-title">Escolha uma marca</h1>
+        <a class="button primary" href="{% url 'catalog' %}">Ver catálogo completo <span aria-hidden="true">→</span></a>
+      </div>
+      {% if brand_links %}
+        {% include "catalogo/catalog_brand_grid.html" %}
+      {% else %}
+        <p class="collection-empty">Nenhuma marca disponível.</p>
+      {% endif %}
+    </section>
+    {% else %}
+    {% if not catalog_brand %}
+    <section class="hero" aria-labelledby="hero-title">
+      <img class="hero-image" src="{% static 'catalogo/mecanismo.webp' %}" alt="" width="1536" height="1024" fetchpriority="high">
+      <div class="shell hero-inner">
+        <div class="hero-content">
+          <h1 id="hero-title">
+            <img src="{% static 'catalogo/marca/logo-araujo-viegas.webp' %}" alt="Araujo &amp; Viegas — Relógios, semijoias e acessórios" width="1600" height="424">
+          </h1>
+          <p class="hero-subtitle">Coleção de acessórios</p>
+          <div class="hero-actions">
+            <a class="hero-link" href="#colecao">Ver coleção completa <span aria-hidden="true">↘</span></a>
+            <a class="hero-link" href="{% url 'catalog_brands' %}">Ver marcas <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+    {% endif %}
+
+    <section class="shell collection" id="colecao" aria-labelledby="collection-title">
+      {% if catalog_brand %}
+        <a class="back-link" href="{% url 'catalog' %}#colecao"><span aria-hidden="true">←</span> Ver catálogo completo</a>
+        <h1 class="collection-brand-title" id="collection-title">{{ catalog_brand.name }}</h1>
+        {% if brand_links %}
+          <details class="brand-switch">
+            <summary class="button secondary">Trocar marca</summary>
+            {% include "catalogo/catalog_brand_grid.html" %}
+          </details>
+        {% endif %}
+      {% else %}
+        <h2 id="collection-title">Coleção completa</h2>
+        {% if brand_links %}{% include "catalogo/catalog_brands.html" %}{% endif %}
+      {% endif %}
+      <div class="collection-line-control" id="linhas-colecao">
+        {% include "catalogo/catalog_line_options.html" %}
+        <button class="button secondary collection-line-trigger" type="button" aria-haspopup="dialog"
+                aria-controls="seletor-linha" data-line-open hidden>Escolher linha</button>
+      </div>
+      {% include "catalogo/catalog_filters.html" %}
+      <div class="collection-results" id="resultados">
+        {% include "catalogo/catalog_results.html" %}
+      </div>
+      <dialog class="watch-dialog" aria-labelledby="watch-dialog-title" data-watch-dialog>
+        {% include "catalogo/dialog_toolbar.html" with close_label="Fechar detalhes" autofocus=True only %}
+        <div data-dialog-content></div>
+      </dialog>
+    </section>
+    {% endif %}
+
+    <dialog class="watch-dialog line-dialog" id="seletor-linha" aria-labelledby="line-dialog-title" data-line-dialog>
+      {% include "catalogo/dialog_toolbar.html" with close_label="Fechar seleção de linha" only %}
+      <div class="watch-dialog-details">
+        <p class="line-dialog-brand" id="line-dialog-brand" hidden></p>
+        <h2 id="line-dialog-title">Escolha uma linha</h2>
+        <div data-line-dialog-content></div>
+        <div class="collection-line-links brand-line-options" data-brand-line-options hidden>
+          {% for value, label in brand_line_choices %}
+            <a class="button secondary" data-brand-line-value="{{ value }}">{{ label }}</a>
+          {% endfor %}
+        </div>
+      </div>
+    </dialog>
+  </main>
+
+  <footer class="public-footer">
+    <div class="shell footer-inner">
+      <a class="wordmark wordmark-small" href="{% url 'catalog' %}">
+        {% include "catalogo/wordmark.html" %}
+      </a>
+      <a class="footer-link" href="{% url 'admin_index' %}">Acesso administrativo</a>
+    </div>
+  </footer>
+
+{% endblock %}

@@ -1,0 +1,12 @@
+include:
+  - compose.ddns.yaml
+services:
+  app:
+    environment:
+      APP_ORIGIN: https://${DUCKDNS_SUBDOMAIN:?Informe DUCKDNS_SUBDOMAIN}.duckdns.org
+  caddy:
+    environment:
+      CATALOG_ADDRESS: ${DUCKDNS_SUBDOMAIN:?Informe DUCKDNS_SUBDOMAIN}.duckdns.org
+    ports:
+      - "80:80"
+      - "443:443"

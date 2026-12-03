@@ -1,0 +1,11 @@
+services:
+  app:
+    environment:
+      APP_ORIGIN: https://${DUCKDNS_SUBDOMAIN:?Informe DUCKDNS_SUBDOMAIN}.duckdns.org
+  caddy:
+    environment:
+      CATALOG_ADDRESS: http://${DUCKDNS_SUBDOMAIN:?Informe DUCKDNS_SUBDOMAIN}.duckdns.org:8080
+      CATALOG_TRUSTED_PROXY: ${CATALOG_PROXY_IP:?Informe CATALOG_PROXY_IP}
+      CATALOG_ALLOWED_INGRESS: ${CATALOG_PROXY_IP:?Informe CATALOG_PROXY_IP}
+    ports:
+      - "${CATALOG_BIND_IP:?Informe CATALOG_BIND_IP}:8080:8080"

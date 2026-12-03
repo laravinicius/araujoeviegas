@@ -1,0 +1,119 @@
+{% extends 'catalogo/admin_base.html' %}
+{% load static %}
+{% block admin_page_title %}{% if watch %}Editar relógio{% else %}Novo relógio{% endif %}{% endblock %}
+{% block head %}
+  <script src="{% static 'catalogo/media-drop.js' %}" defer></script>
+{% endblock %}
+{% block main_class %}form-main{% endblock %}
+{% block content %}
+  <a class="back-link" href="{% url 'admin_index' %}"><span aria-hidden="true">←</span> Relógios</a>
+  <h1>{% if watch %}Editar relógio{% else %}Novo relógio{% endif %}</h1>
+  <form method="post" enctype="multipart/form-data" class="admin-panel admin-form">
+    {% csrf_token %}
+    {{ form.revision }}
+    {{ form.revision.errors }}
+    {{ form.non_field_errors }}
+    <fieldset class="watch-identity">
+      <legend>Identificação do relógio</legend>
+      <div class="watch-identity-grid">
+        <div class="form-field identity-name">
+          <label for="{{ form.name.id_for_label }}">{{ form.name.label }} <span class="required-note">obrigatório</span></label>
+          {{ form.name }}
+          {{ form.name.errors }}
+        </div>
+        <div class="form-field">
+          <label for="{{ form.brand.id_for_label }}">{{ form.brand.label }} <span class="required-note">obrigatório</span></label>
+          {{ form.brand }}
+          {{ form.brand.errors }}
+          <a class="brand-registration-link" href="{% url 'admin_brands' %}">Cadastrar uma marca</a>
+        </div>
+        <div class="form-field">
+          <label for="{{ form.line.id_for_label }}">{{ form.line.label }} <span class="required-note">obrigatório</span></label>
+          {{ form.line }}
+          {{ form.line.errors }}
+        </div>
+        <div class="form-field">
+          {{ form.model.label_tag }}
+          {{ form.model }}
+          {{ form.model.errors }}
+        </div>
+        <fieldset class="segmented-choice identity-wide"{% if form.gender.errors %} aria-describedby="{{ form.gender.auto_id }}_error"{% endif %}>
+          <legend>{{ form.gender.label }}</legend>
+          {{ form.gender }}
+          {{ form.gender.errors }}
+        </fieldset>
+        <div class="form-field identity-wide">
+          {{ form.details.label_tag }}
+          {{ form.details }}
+          {{ form.details.errors }}
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="media-fields" data-media-limit="{{ form.max_upload_files }}" data-media-max-size="{{ form.max_upload_bytes }}">
+      <legend>Mídias</legend>
+      <p class="field-hint">Até {{ form.max_upload_files }} arquivos e 125 MB no total por envio.</p>
+      <p class="field-hint" data-media-status role="status" tabindex="-1" hidden></p>
+      <div class="form-field media-field">
+        {% if watch.photos %}
+          <ul class="admin-media-list" aria-label="Fotos cadastradas">
+            {% for photo in watch.photos %}
+              <li>
+                <img class="admin-preview" src="{{ photo.preview_src }}" alt="Foto {{ forloop.counter }} de {{ watch.name }}" width="180" height="140" loading="lazy">
+                <label class="check-field">
+                  {% with photo_id=photo.pk|stringformat:"d" %}
+                    <input type="checkbox" name="{{ form.remove_photo.html_name }}" value="{{ photo_id }}"{% if photo_id in form.remove_photo.value %} checked{% endif %}>
+                  {% endwith %}
+                  Remover foto {{ forloop.counter }}
+                </label>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        {{ form.remove_photo.errors }}
+        <div class="media-drop" data-media-drop>
+          {{ form.photo.label_tag }}
+          {{ form.photo }}
+          <p class="field-hint" id="photo-help">Até 8 fotos JPG, PNG ou WebP de até 15 MB cada. As fotos são otimizadas ao salvar. <span data-drop-hint hidden>Você também pode soltar os arquivos aqui.</span></p>
+          <p class="field-hint" data-drop-status role="status"></p>
+          <ul class="pending-files" data-pending-files hidden></ul>
+        </div>
+        {{ form.photo.errors }}
+      </div>
+      <div class="form-field media-field">
+        {% if watch.videos %}
+          <ul class="admin-media-list" aria-label="Vídeos cadastrados">
+            {% for video in watch.videos %}
+              <li>
+                {% with poster=video.poster_src|default:watch.cover_src %}
+                  <video class="admin-preview" src="{{ video.src }}"{% if poster %} poster="{{ poster }}"{% endif %} controls playsinline preload="none" aria-label="Vídeo {{ forloop.counter }} de {{ watch.name }}"></video>
+                {% endwith %}
+                <label class="check-field">
+                  {% with video_id=video.pk|stringformat:"d" %}
+                    <input type="checkbox" name="{{ form.remove_video.html_name }}" value="{{ video_id }}"{% if video_id in form.remove_video.value %} checked{% endif %}>
+                  {% endwith %}
+                  Remover vídeo {{ forloop.counter }}
+                </label>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+        {{ form.remove_video.errors }}
+        <div class="media-drop" data-media-drop>
+          {{ form.video.label_tag }}
+          {{ form.video }}
+          <p class="field-hint" id="video-help">MP4 com H.264 até 100 MB por vídeo. Use AAC se houver som. <span data-drop-hint hidden>Você também pode soltar os arquivos aqui.</span></p>
+          <p class="field-hint" data-drop-status role="status"></p>
+          <ul class="pending-files" data-pending-files hidden></ul>
+        </div>
+        {{ form.video.errors }}
+      </div>
+    </fieldset>
+
+    <label class="check-field">{{ form.published }} {{ form.published.label }}</label>
+    <div class="form-actions">
+      <button class="button primary" type="submit">Salvar relógio</button>
+      <a class="button secondary" href="{% url 'admin_index' %}">Cancelar</a>
+    </div>
+  </form>
+{% endblock %}

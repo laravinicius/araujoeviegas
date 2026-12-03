@@ -1,0 +1,26 @@
+{% extends 'catalogo/admin_base.html' %}
+{% block admin_page_title %}Excluir marca{% endblock %}
+{% block main_class %}form-main{% endblock %}
+{% block content %}
+  <a class="back-link" href="{% url 'admin_brands' %}"><span aria-hidden="true">←</span> Marcas</a>
+  <h1>Excluir marca</h1>
+  {% if in_use %}
+    <div class="admin-panel admin-form">
+      <p><strong>{{ brand.name }}</strong> ainda está vinculada a relógios. Altere a marca desses relógios antes de excluir.</p>
+      <div class="form-actions">
+        <a class="button secondary" href="{% url 'admin_index' %}">Ver relógios</a>
+      </div>
+    </div>
+  {% else %}
+    <form method="post" class="admin-panel admin-form">
+      {% csrf_token %}
+      <input type="hidden" name="brand_name" value="{{ brand.name }}">
+      {% if changed %}<p role="alert">O nome da marca mudou. Confira o cadastro antes de confirmar.</p>{% endif %}
+      <p>Excluir <strong>{{ brand.name }}</strong>? A exclusão é definitiva.</p>
+      <div class="form-actions">
+        <a class="button secondary" href="{% url 'admin_brands' %}">Cancelar</a>
+        <button class="button danger" type="submit">Excluir marca</button>
+      </div>
+    </form>
+  {% endif %}
+{% endblock %}

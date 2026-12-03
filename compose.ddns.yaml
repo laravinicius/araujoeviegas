@@ -1,0 +1,14 @@
+services:
+  duckdns:
+    image: python:3.13-slim-bookworm
+    command: ["python", "-u", "/opt/duckdns.py"]
+    environment:
+      DUCKDNS_SUBDOMAIN: ${DUCKDNS_SUBDOMAIN:?Informe DUCKDNS_SUBDOMAIN}
+    volumes:
+      - ./deploy/duckdns.py:/opt/duckdns.py:ro
+    secrets:
+      - duckdns_token
+    restart: unless-stopped
+secrets:
+  duckdns_token:
+    file: ${DUCKDNS_TOKEN_FILE:-./secrets/duckdns-token.txt}

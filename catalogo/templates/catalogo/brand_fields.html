@@ -1,0 +1,15 @@
+<div class="form-field">
+  <label for="{{ form.name.id_for_label }}">{{ form.name.label }} <span class="required-note">obrigatório</span></label>
+  {{ form.name }}
+  {{ form.name.errors }}
+</div>
+<div class="form-field">
+  <label for="{{ form.logo.id_for_label }}">{{ form.logo.label }} <span class="required-note">opcional</span></label>
+  {% if current_logo %}
+    <img class="admin-preview{% if current_logo.dark_background %} collection-brand-logo-on-dark{% endif %}"
+         src="{{ current_logo.preview_src }}" alt="Logotipo atual de {{ current_logo.name }}" width="224" height="96" decoding="async">
+  {% endif %}
+  {{ form.logo }}
+  <p class="field-hint" id="{{ form.logo.auto_id }}_helptext">{{ form.logo.help_text }}{% if current_logo %} Envie outro arquivo para substituir o atual.{% endif %}</p>
+  {{ form.logo.errors }}
+</div>

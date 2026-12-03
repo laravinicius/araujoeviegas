@@ -1,0 +1,31 @@
+{% extends 'catalogo/admin_base.html' %}
+{% block admin_page_title %}Marcas{% endblock %}
+{% block content %}
+  <a class="back-link" href="{% url 'admin_index' %}"><span aria-hidden="true">←</span> Relógios</a>
+  <h1>Marcas</h1>
+  <form method="post" enctype="multipart/form-data" class="admin-panel admin-form form-main">
+    {% csrf_token %}
+    {% include 'catalogo/brand_fields.html' %}
+    <div class="form-actions">
+      <button class="button primary" type="submit">Cadastrar marca</button>
+    </div>
+  </form>
+  <section class="brand-directory" aria-labelledby="brand-directory-title">
+    <h2 id="brand-directory-title">Marcas cadastradas</h2>
+    {% if brands %}
+      <ul class="admin-grid" role="list">
+        {% for brand in brands %}
+          <li class="admin-card">
+            <strong class="brand-directory-name">{{ brand.name }}</strong>
+            <div class="admin-card-actions">
+              <a class="button secondary" href="{% url 'admin_edit_brand' brand.pk %}" aria-label="Editar {{ brand.name }}">Editar</a>
+              <a class="quiet-danger" href="{% url 'admin_delete_brand' brand.pk %}" aria-label="Excluir {{ brand.name }}">Excluir</a>
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="admin-empty">Nenhuma marca cadastrada.</p>
+    {% endif %}
+  </section>
+{% endblock %}

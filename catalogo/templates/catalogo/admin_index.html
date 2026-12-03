@@ -1,0 +1,35 @@
+{% extends 'catalogo/admin_base.html' %}
+{% block admin_page_title %}Gerenciar relógios{% endblock %}
+{% block content %}
+  <div class="admin-heading">
+    <h1>Gerenciar relógios</h1>
+    <a class="button primary" href="{% url 'admin_add' %}">Novo relógio</a>
+  </div>
+  {% if watches %}
+    <ul class="admin-grid" role="list">
+      {% for watch in watches %}
+        <li class="admin-card admin-watch-card">
+          {% with cover=watch.cover_src %}
+            {% if cover %}
+              <img class="admin-thumb" src="{{ cover }}" alt="" width="72" height="72" loading="lazy">
+            {% else %}
+              <span class="admin-thumb" aria-hidden="true"><span class="play-mark"></span></span>
+            {% endif %}
+          {% endwith %}
+          <div class="admin-watch-name">
+            <span>{{ watch.name }}</span>
+            <small class="publish-state {% if watch.published %}is-public{% endif %}">
+              {% if watch.published %}Publicado{% else %}Oculto{% endif %}
+            </small>
+          </div>
+          <div class="admin-card-actions">
+            <a class="button secondary" href="{% url 'admin_edit' watch.pk %}" aria-label="Editar {{ watch.name }}">Editar</a>
+            <a class="quiet-danger" href="{% url 'admin_delete' watch.pk %}" aria-label="Excluir {{ watch.name }}">Excluir</a>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="admin-empty">Nenhum relógio cadastrado.</p>
+  {% endif %}
+{% endblock %}

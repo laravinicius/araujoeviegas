@@ -1,0 +1,21 @@
+{% extends 'catalogo/admin_base.html' %}
+{% block admin_page_title %}Entrar{% endblock %}
+{% block main_class %}auth-main{% endblock %}
+{% block content %}
+  <div class="admin-panel auth-panel">
+    <h1>Acesso administrativo</h1>
+    <form method="post" class="admin-form">
+      {% csrf_token %}
+      <input type="hidden" name="next" value="{{ next }}">
+      {{ form.non_field_errors }}
+      {% for field in form.visible_fields %}
+        <div class="form-field">
+          {{ field.label_tag }}
+          {{ field }}
+          {{ field.errors }}
+        </div>
+      {% endfor %}
+      <button class="button primary" type="submit">Entrar</button>
+    </form>
+  </div>
+{% endblock %}

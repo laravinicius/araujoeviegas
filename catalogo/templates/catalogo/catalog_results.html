@@ -1,0 +1,59 @@
+<div class="active-filters" data-active-filters>
+  {% for option in active_filters %}
+    <a class="active-filter" href="{{ option.url }}" aria-label="Remover filtro {{ option.label }}">
+      {{ option.label }} <span aria-hidden="true">×</span>
+    </a>
+  {% endfor %}
+  {% if active_filters or filters.q.value %}
+    <a class="clear-search" href="{{ clear_url }}" data-clear-search>Limpar busca e filtros</a>
+  {% endif %}
+</div>
+{{ filter_state|json_script:"catalog-filter-state" }}
+<div class="collection-summary">
+  <div data-brand-logo="{{ brand_logo.slug|default:'' }}"{% if not brand_logo %} hidden{% endif %}>
+    {% if brand_logo %}
+      <img class="collection-brand-logo{% if brand_logo.dark_background %} collection-brand-logo-on-dark{% endif %}"
+           src="{{ brand_logo.src }}"{% if brand_logo.srcset %} srcset="{{ brand_logo.srcset }}" sizes="(max-width: 45rem) 40vw, 288px"{% endif %}
+           alt="{{ brand_logo.name }}" width="288" height="80" decoding="async">
+    {% endif %}
+  </div>
+  <p class="collection-count" data-result-count role="status" aria-atomic="true" tabindex="-1"{% if awaiting_line %} hidden{% endif %}>
+    {% if not awaiting_line %}{{ watches|length }} {{ watches|length|pluralize:"relógio,relógios" }}{% endif %}
+  </p>
+</div>
+<div data-watch-results>
+  {% if watches %}
+    <ul class="watch-grid">
+      {% for watch in watches %}
+        {% with gallery=watch.gallery %}
+          <li>
+            <article class="watch-card" aria-labelledby="watch-name-{{ watch.pk }}">
+              {% include "catalogo/watch_gallery.html" with watch=watch gallery=gallery only %}
+              <h3 class="watch-name" id="watch-name-{{ watch.pk }}">{{ watch.name }}</h3>
+              <div class="watch-card-actions">
+                <button class="watch-details-trigger" type="button" id="watch-details-{{ watch.pk }}"
+                        aria-haspopup="dialog" aria-label="Ver detalhes de {{ watch.name }}" hidden>Ver detalhes</button>
+                {% include "catalogo/watch_contact.html" with watch=watch whatsapp_url=watch.whatsapp_url only %}
+              </div>
+              <template data-watch-details>
+                {% include "catalogo/watch_gallery.html" with watch=watch gallery=gallery in_dialog=True only %}
+                <div class="watch-dialog-details">
+                  <h2 id="watch-dialog-title">{{ watch.name }}</h2>
+                  {% include "catalogo/watch_specs.html" with watch=watch only %}
+                  {% include "catalogo/watch_contact.html" with watch=watch whatsapp_url=watch.whatsapp_url only %}
+                </div>
+              </template>
+              <noscript>{% include "catalogo/watch_specs.html" with watch=watch only %}</noscript>
+            </article>
+          </li>
+        {% endwith %}
+      {% endfor %}
+    </ul>
+  {% elif not awaiting_line %}
+    {% if has_published %}
+      <p class="collection-empty">Nenhum relógio corresponde à busca. Tente outros termos ou ajuste os filtros.</p>
+    {% else %}
+      <p class="collection-empty">Nenhum relógio cadastrado.</p>
+    {% endif %}
+  {% endif %}
+</div>
