@@ -29,7 +29,12 @@ from .media import PHOTO_PREVIEW_MAX_EDGE, StaleWatchError, delete_assets, remov
 from .models import Brand, Watch, WatchMedia
 
 MEDIA_PATH = re.compile(r"/media/([0-9a-f]{32}\.(?:webp|mp4))\Z")
-WHATSAPP_NUMBER = "5541991942228"
+WHATSAPP_SELLERS = (
+    ("Maycon", "5541988703199"),
+    ("Alessandro", "5541999898735"),
+    ("Rhayane", "5541991140511"),
+    ("Adriana", "5541984140991"),
+)
 STALE_MESSAGE = "Este cadastro mudou em outra aba. Reabra o item para ver a versão atual."
 BRAND_LINE_CHOICES = (
     (Watch.Line.PREMIUM, f"Linha {Watch.Line.PREMIUM.label}"),
@@ -46,10 +51,10 @@ def watch_spec_summary(watch):
     )))
 
 
-def watch_contact_url(watch, summary, page_url):
+def watch_contact_text(watch, summary, page_url):
     label = f"{watch.name} ({summary})" if summary else watch.name
     message = f"Olá, estou interessado no relógio {label}.\n{page_url}"
-    return f"https://wa.me/{WHATSAPP_NUMBER}?text={quote(message, safe='')}"
+    return quote(message, safe="")
 
 
 def public_watch_url(watch):
@@ -141,7 +146,7 @@ def catalog(request, brand_key=None):
     visible_watches = [] if awaiting_line else watches
     prefetch_related_objects(visible_watches, "media")
     for watch in visible_watches:
-        watch.whatsapp_url = watch_contact_url(watch, watch_spec_summary(watch), public_watch_url(watch))
+        watch.whatsapp_text = watch_contact_text(watch, watch_spec_summary(watch), public_watch_url(watch))
     logos = {item.name: logo_for_brand(item) for item in logo_brands}
     display_brand = filters.display_brand
     line_links = []
@@ -163,6 +168,7 @@ def catalog(request, brand_key=None):
     if fragment == "1":
         return render(request, "catalogo/catalog_fragment.html", context)
 
+    context["whatsapp_sellers"] = WHATSAPP_SELLERS
     brands = public_catalog_brands().exclude(pk=brand.pk) if brand else logo_brands
     context["brand_links"] = catalog_brand_links(brands, filters.cleaned_data["marca"])
     context["brand_line_choices"] = BRAND_LINE_CHOICES
@@ -198,7 +204,8 @@ def watch_detail(request, pk):
         "summary": summary,
         "page_url": page_url,
         "cover_url": cover_url,
-        "whatsapp_url": watch_contact_url(watch, summary, page_url),
+        "whatsapp_text": watch_contact_text(watch, summary, page_url),
+        "whatsapp_sellers": WHATSAPP_SELLERS,
     })
 
 
@@ -306,30 +313,27 @@ def admin_index(request):
 
 
 @staff_page
-@require_http_methods(["GET", "HEAD", "POST"])
+@require_safe
 def admin_brands(request):
-    if request.method == "POST":
-        form = BrandForm(request.POST, request.FILES)
-        if form.is_valid() and (brand := save_brand(form)):
-            messages.success(request, f'“{brand.name}” foi cadastrada.')
-            return redirect("admin_brands")
-    else:
-        form = BrandForm()
-    return render(request, "catalogo/admin_brands.html", {"form": form, "brands": Brand.objects.all()})
+    brands = [(brand, logo_for_brand(brand)) for brand in Brand.objects.all()]
+    return render(request, "catalogo/admin_brands.html", {"brands": brands})
 
 
 @staff_page
 @require_http_methods(["GET", "HEAD", "POST"])
-def edit_brand(request, pk):
-    brand = get_object_or_404(Brand, pk=pk)
+def edit_brand(request, pk=None):
+    brand = get_object_or_404(Brand, pk=pk) if pk is not None else None
     if request.method == "POST":
         form = BrandForm(request.POST, request.FILES)
         if form.is_valid() and (saved := save_brand(form, pk)):
-            messages.success(request, f'“{saved.name}” foi atualizada.')
+            action = "atualizada" if brand else "cadastrada"
+            messages.success(request, f'“{saved.name}” foi {action}.')
             return redirect("admin_brands")
     else:
-        form = BrandForm(initial={"name": brand.name})
-    return render(request, "catalogo/edit_brand.html", {"form": form, "current_logo": logo_for_brand(brand)})
+        form = BrandForm(initial={"name": brand.name} if brand else None)
+    return render(request, "catalogo/edit_brand.html", {
+        "form": form, "brand": brand, "current_logo": logo_for_brand(brand) if brand else None,
+    })
 
 
 @staff_page

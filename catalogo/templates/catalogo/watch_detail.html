@@ -25,8 +25,13 @@
       {% include "catalogo/watch_gallery.html" with watch=watch gallery=watch.gallery only %}
       <div class="watch-detail-specs">
         {% include "catalogo/watch_specs.html" with watch=watch only %}
-        {% include "catalogo/watch_contact.html" with watch=watch whatsapp_url=whatsapp_url only %}
+        {% include "catalogo/watch_contact.html" with watch=watch whatsapp_text=whatsapp_text only %}
+        <section class="watch-sellers-fallback" id="vendedores" aria-labelledby="vendedores-titulo" tabindex="-1">
+          <h2 id="vendedores-titulo">Escolha um vendedor</h2>
+          {% include "catalogo/watch_sellers.html" with sellers=whatsapp_sellers whatsapp_text=whatsapp_text only %}
+        </section>
       </div>
     </div>
+    {% include "catalogo/watch_seller_dialog.html" with sellers=whatsapp_sellers only %}
   </main>
 {% endblock %}

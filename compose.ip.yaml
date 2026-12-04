@@ -1,0 +1,9 @@
+services:
+  app:
+    environment:
+      APP_ORIGIN: http://${CATALOG_BIND_IP:?Informe CATALOG_BIND_IP}:${CATALOG_PORT:-8081}
+  caddy:
+    environment:
+      CATALOG_ADDRESS: http://:8080
+    ports:
+      - "${CATALOG_BIND_IP:?Informe CATALOG_BIND_IP}:${CATALOG_PORT:-8081}:8080"

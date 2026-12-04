@@ -10,6 +10,13 @@
       <a class="wordmark" href="{% url 'catalog' %}">
         {% include "catalogo/wordmark.html" %}
       </a>
+      <a class="public-admin-link" href="{% url 'admin_index' %}" aria-label="Acesso administrativo">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"
+             stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="5" y="10" width="14" height="11" rx="2" />
+          <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3" />
+        </svg>
+      </a>
     </div>
   </header>
 
@@ -72,6 +79,7 @@
         {% include "catalogo/dialog_toolbar.html" with close_label="Fechar detalhes" autofocus=True only %}
         <div data-dialog-content></div>
       </dialog>
+      {% include "catalogo/watch_seller_dialog.html" with sellers=whatsapp_sellers only %}
     </section>
     {% endif %}
 
@@ -95,7 +103,6 @@
       <a class="wordmark wordmark-small" href="{% url 'catalog' %}">
         {% include "catalogo/wordmark.html" %}
       </a>
-      <a class="footer-link" href="{% url 'admin_index' %}">Acesso administrativo</a>
     </div>
   </footer>
 

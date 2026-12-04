@@ -25,7 +25,7 @@
           <label for="{{ form.brand.id_for_label }}">{{ form.brand.label }} <span class="required-note">obrigatório</span></label>
           {{ form.brand }}
           {{ form.brand.errors }}
-          <a class="brand-registration-link" href="{% url 'admin_brands' %}">Cadastrar uma marca</a>
+          <a class="brand-registration-link" href="{% url 'admin_add_brand' %}">Cadastrar uma marca</a>
         </div>
         <div class="form-field">
           <label for="{{ form.line.id_for_label }}">{{ form.line.label }} <span class="required-note">obrigatório</span></label>

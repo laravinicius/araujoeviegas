@@ -32,6 +32,8 @@ def persistent_secret():
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY") or persistent_secret()
 DEBUG = False
 ALLOWED_HOSTS = [ORIGIN.hostname] if USE_HTTPS else ["localhost", "127.0.0.1"]
+if not USE_HTTPS and ORIGIN.hostname not in ALLOWED_HOSTS:
+    ALLOWED_HOSTS.append(ORIGIN.hostname)
 CSRF_TRUSTED_ORIGINS = [APP_ORIGIN]
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 SECURE_SSL_REDIRECT = USE_HTTPS

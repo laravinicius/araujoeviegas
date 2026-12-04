@@ -1,31 +1,29 @@
-{% extends 'catalogo/admin_base.html' %}
+{% extends 'catalogo/admin_management.html' %}
 {% block admin_page_title %}Marcas{% endblock %}
 {% block content %}
-  <a class="back-link" href="{% url 'admin_index' %}"><span aria-hidden="true">←</span> Relógios</a>
-  <h1>Marcas</h1>
-  <form method="post" enctype="multipart/form-data" class="admin-panel admin-form form-main">
-    {% csrf_token %}
-    {% include 'catalogo/brand_fields.html' %}
-    <div class="form-actions">
-      <button class="button primary" type="submit">Cadastrar marca</button>
-    </div>
-  </form>
-  <section class="brand-directory" aria-labelledby="brand-directory-title">
-    <h2 id="brand-directory-title">Marcas cadastradas</h2>
-    {% if brands %}
-      <ul class="admin-grid" role="list">
-        {% for brand in brands %}
-          <li class="admin-card">
+  <div class="admin-heading">
+    <h1>Marcas</h1>
+    <a class="button primary" href="{% url 'admin_add_brand' %}">Nova marca</a>
+  </div>
+  {% if brands %}
+    <ul class="admin-grid" role="list">
+      {% for brand, logo in brands %}
+        <li class="admin-card">
+          <div class="admin-brand-identity">
+            {% if logo %}
+              <img class="admin-brand-logo{% if logo.dark_background %} admin-brand-logo-on-dark{% endif %}"
+                   src="{{ logo.preview_src }}" alt="" width="88" height="56" loading="lazy" decoding="async">
+            {% endif %}
             <strong class="brand-directory-name">{{ brand.name }}</strong>
-            <div class="admin-card-actions">
-              <a class="button secondary" href="{% url 'admin_edit_brand' brand.pk %}" aria-label="Editar {{ brand.name }}">Editar</a>
-              <a class="quiet-danger" href="{% url 'admin_delete_brand' brand.pk %}" aria-label="Excluir {{ brand.name }}">Excluir</a>
-            </div>
-          </li>
-        {% endfor %}
-      </ul>
-    {% else %}
-      <p class="admin-empty">Nenhuma marca cadastrada.</p>
-    {% endif %}
-  </section>
+          </div>
+          <div class="admin-card-actions">
+            <a class="button secondary" href="{% url 'admin_edit_brand' brand.pk %}" aria-label="Editar {{ brand.name }}">Editar</a>
+            <a class="quiet-danger" href="{% url 'admin_delete_brand' brand.pk %}" aria-label="Excluir {{ brand.name }}">Excluir</a>
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="admin-empty">Nenhuma marca cadastrada.</p>
+  {% endif %}
 {% endblock %}

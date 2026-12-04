@@ -1,4 +1,4 @@
-name: catalogo-relogios
+name: araujoeviegas
 services:
   app:
     build: .

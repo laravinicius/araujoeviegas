@@ -51,6 +51,8 @@ function setupGallery(gallery) {
   let current = 0;
   let destination = null;
   let scrollTimer;
+  let touchStart = null;
+  let suppressSwipeClick = false;
 
   function updateArrows(index) {
     previous.setAttribute("aria-disabled", String(index === 0));
@@ -96,6 +98,32 @@ function setupGallery(gallery) {
     window.clearTimeout(scrollTimer);
     scrollTimer = window.setTimeout(settleScroll, 120);
   }, { passive: true });
+  gallery.addEventListener("pointerdown", (event) => {
+    suppressSwipeClick = false;
+    touchStart = event.pointerType === "touch" && event.isPrimary
+      ? { id: event.pointerId, x: event.clientX, y: event.clientY }
+      : null;
+  });
+  gallery.addEventListener("pointercancel", (event) => {
+    if (touchStart?.id === event.pointerId) touchStart = null;
+  });
+  gallery.addEventListener("pointerup", (event) => {
+    if (touchStart?.id !== event.pointerId) return;
+    const dx = event.clientX - touchStart.x;
+    const dy = event.clientY - touchStart.y;
+    touchStart = null;
+    if (Math.abs(dx) < 30 || Math.abs(dx) <= Math.abs(dy)) return;
+
+    suppressSwipeClick = true;
+    step(dx < 0 ? 1 : -1);
+  });
+  gallery.addEventListener("click", (event) => {
+    // A swipe must not activate the card or a control that was under the finger.
+    if (!suppressSwipeClick || event.detail === 0) return;
+    suppressSwipeClick = false;
+    event.preventDefault();
+    event.stopPropagation();
+  }, true);
   previous.addEventListener("click", () => step(-1));
   next.addEventListener("click", () => step(1));
   gallery.addEventListener("keydown", (event) => {
@@ -172,6 +200,34 @@ function setupWatchDialog(results, resultCount) {
     opener = null;
   });
   return true;
+}
+
+function setupSellerDialog() {
+  const dialog = document.getElementById("seletor-vendedor");
+  if (typeof dialog?.showModal !== "function") return;
+
+  const links = dialog.querySelectorAll(".watch-seller-link");
+  let opener;
+
+  document.addEventListener("click", (event) => {
+    const trigger = event.target.closest("[data-watch-contact]");
+    if (!trigger || !isPlainClick(event) || dialog.open) return;
+
+    event.preventDefault();
+    opener = trigger;
+    for (const link of links) link.search = `?text=${trigger.dataset.watchContact}`;
+    dialog.showModal();
+    dialog.scrollTop = 0;
+    links[0].focus({ preventScroll: true });
+  });
+
+  setupDialogDismissal(dialog);
+  dialog.addEventListener("click", (event) => {
+    if (isPlainClick(event) && event.target.closest(".watch-seller-link")) dialog.close();
+  });
+  dialog.addEventListener("close", () => {
+    if (!dialog.open) opener.focus({ preventScroll: true });
+  });
 }
 
 function setupResults(results, resultCount) {
@@ -779,6 +835,7 @@ function setupFilters(form, results, lineDialog) {
 
 const results = document.querySelector("[data-watch-results]");
 const filters = document.querySelector("[data-catalog-filters]");
+setupSellerDialog();
 const lineDialog = setupLineDialog(results);
 if (results && filters) setupFilters(filters, results, lineDialog);
 

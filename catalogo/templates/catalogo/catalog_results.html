@@ -33,14 +33,14 @@
               <div class="watch-card-actions">
                 <button class="watch-details-trigger" type="button" id="watch-details-{{ watch.pk }}"
                         aria-haspopup="dialog" aria-label="Ver detalhes de {{ watch.name }}" hidden>Ver detalhes</button>
-                {% include "catalogo/watch_contact.html" with watch=watch whatsapp_url=watch.whatsapp_url only %}
+                {% include "catalogo/watch_contact.html" with watch=watch whatsapp_text=watch.whatsapp_text only %}
               </div>
               <template data-watch-details>
                 {% include "catalogo/watch_gallery.html" with watch=watch gallery=gallery in_dialog=True only %}
                 <div class="watch-dialog-details">
                   <h2 id="watch-dialog-title">{{ watch.name }}</h2>
                   {% include "catalogo/watch_specs.html" with watch=watch only %}
-                  {% include "catalogo/watch_contact.html" with watch=watch whatsapp_url=watch.whatsapp_url only %}
+                  {% include "catalogo/watch_contact.html" with watch=watch whatsapp_text=watch.whatsapp_text only %}
                 </div>
               </template>
               <noscript>{% include "catalogo/watch_specs.html" with watch=watch only %}</noscript>

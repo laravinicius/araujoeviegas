@@ -3,6 +3,7 @@ __pycache__/
 .venv/
 .env*
 !.env.production.example
+!.env.ip.example
 secrets/
 *.sqlite3*
 staticfiles/

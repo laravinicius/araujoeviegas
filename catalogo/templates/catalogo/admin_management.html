@@ -1,0 +1,10 @@
+{% extends 'catalogo/admin_base.html' %}
+{% block admin_navigation %}
+  <nav class="admin-tabs" aria-label="Gerenciamento">
+    {% with page=request.resolver_match.url_name %}
+      <a href="{% url 'admin_index' %}"{% if page == 'admin_index' %} aria-current="page"{% endif %}>Relógios</a>
+      <a href="{% url 'admin_brands' %}"{% if page == 'admin_brands' %} aria-current="page"{% endif %}>Marcas</a>
+      <a href="{% url 'admin_password' %}"{% if page == 'admin_password' %} aria-current="page"{% endif %}>Alterar senha</a>
+    {% endwith %}
+  </nav>
+{% endblock %}

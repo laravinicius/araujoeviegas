@@ -1,14 +1,14 @@
 {% extends 'catalogo/admin_base.html' %}
-{% block admin_page_title %}Editar marca{% endblock %}
+{% block admin_page_title %}{% if brand %}Editar marca{% else %}Nova marca{% endif %}{% endblock %}
 {% block main_class %}form-main{% endblock %}
 {% block content %}
   <a class="back-link" href="{% url 'admin_brands' %}"><span aria-hidden="true">←</span> Marcas</a>
-  <h1>Editar marca</h1>
+  <h1>{% if brand %}Editar marca{% else %}Nova marca{% endif %}</h1>
   <form method="post" enctype="multipart/form-data" class="admin-panel admin-form">
     {% csrf_token %}
     {% include 'catalogo/brand_fields.html' %}
     <div class="form-actions">
-      <button class="button primary" type="submit">Salvar marca</button>
+      <button class="button primary" type="submit">{% if brand %}Salvar marca{% else %}Cadastrar marca{% endif %}</button>
       <a class="button secondary" href="{% url 'admin_brands' %}">Cancelar</a>
     </div>
   </form>

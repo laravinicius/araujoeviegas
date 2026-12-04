@@ -70,8 +70,12 @@ class CatalogTests(TestCase):
         self.assertEqual(self.client.get(cover).status_code, 404)
 
     def test_auth_and_photo_lifecycle(self):
-        self.assertContains(self.client.get(reverse("catalog")), "Nenhum relógio cadastrado.")
-        self.assertRedirects(self.client.get(reverse("admin_index")), "/admin/entrar/?next=/admin/")
+        admin_url = reverse("admin_index")
+        home = self.client.get(reverse("catalog"))
+        self.assertContains(home, "Nenhum relógio cadastrado.")
+        self.assertContains(home, f'<a class="public-admin-link" href="{admin_url}" aria-label="Acesso administrativo">')
+        self.assertContains(home, f'href="{admin_url}"', count=1)
+        self.assertRedirects(self.client.get(admin_url), "/admin/entrar/?next=/admin/")
         self.assertRedirects(self.client.post(reverse("admin_login"), {
             "username": "revisor", "password": "teste-6379-conta",
         }), reverse("admin_index"))
@@ -131,35 +135,85 @@ class CatalogTests(TestCase):
         self.assertEqual(watch.name, "Original")
         self.assertEqual(list(self.media.iterdir()), [self.media / watch.photos[0].file])
 
+    def test_staff_can_change_password_from_management_tab(self):
+        password_url = reverse("admin_password")
+        self.assertRedirects(self.client.get(password_url), f"/admin/entrar/?next={password_url}")
+        self.client.force_login(self.staff)
+        password_tab = f'<a href="{password_url}" aria-current="page">Alterar senha</a>'
+        page = self.client.get(password_url)
+        self.assertContains(page, password_tab, html=True)
+        self.assertContains(page, f'href="{password_url}"', count=1)
+
+        new_password = "Caixa-azul-9472-selo"
+        form = {"new_password1": new_password, "new_password2": new_password}
+        invalid = self.client.post(password_url, {**form, "old_password": "incorreta"})
+        self.assertIn("old_password", invalid.context["form"].errors)
+        self.assertContains(invalid, password_tab, html=True)
+
+        saved = self.client.post(password_url, {**form, "old_password": "teste-6379-conta"}, follow=True)
+        self.assertRedirects(saved, reverse("admin_index"))
+        self.assertContains(saved, "Senha atualizada.")
+        self.staff.refresh_from_db()
+        self.assertTrue(self.staff.check_password(new_password))
+
     def test_staff_can_register_brands_without_creating_duplicates(self):
         brand_url = reverse("admin_brands")
+        add_brand_url = reverse("admin_add_brand")
         self.assertRedirects(self.client.get(brand_url), f"/admin/entrar/?next={brand_url}")
+        self.assertRedirects(self.client.get(add_brand_url), f"/admin/entrar/?next={add_brand_url}")
         self.client.force_login(User.objects.create_user("visitante"))
-        self.assertEqual(self.client.post(brand_url, {"name": "Outra marca"}).status_code, 403)
+        self.assertEqual(self.client.post(add_brand_url, {"name": "Outra marca"}).status_code, 403)
         for view in ("admin_edit_brand", "admin_delete_brand"):
             self.assertEqual(self.client.get(reverse(view, args=[self.brand.pk])).status_code, 403)
         self.assertFalse(Brand.objects.filter(name="Outra marca").exists())
 
         self.client.force_login(self.staff)
-        self.assertContains(self.client.get(reverse("admin_index")), f'<a href="{brand_url}">Marcas</a>', html=True)
-        registered = self.client.post(brand_url, {"name": "  Fabricante   Época  "}, follow=True)
+        watch_url = reverse("admin_index")
+        password_url = reverse("admin_password")
+        watches = self.client.get(watch_url)
+        self.assertContains(watches, f"""
+            <nav class="admin-tabs" aria-label="Gerenciamento">
+                <a href="{watch_url}" aria-current="page">Relógios</a>
+                <a href="{brand_url}">Marcas</a>
+                <a href="{password_url}">Alterar senha</a>
+            </nav>
+        """, html=True)
+        self.assertContains(watches, f'href="{brand_url}"', count=1)
+        brands = self.client.get(brand_url)
+        self.assertContains(brands, f'<a class="button primary" href="{add_brand_url}">Nova marca</a>', html=True)
+        seiko_logo = static("catalogo/marcas/seiko.webp")
+        self.assertContains(brands, f"""
+            <img class="admin-brand-logo admin-brand-logo-on-dark" src="{seiko_logo}"
+                 alt="" width="88" height="56" loading="lazy" decoding="async">
+        """, html=True)
+        self.assertNotContains(brands, 'enctype="multipart/form-data"')
+        self.assertContains(self.client.get(add_brand_url), '<h1>Nova marca</h1>', html=True)
+        registered = self.client.post(add_brand_url, {"name": "  Fabricante   Época  "}, follow=True)
         self.assertRedirects(registered, brand_url)
+        self.assertContains(registered, f'<a href="{brand_url}" aria-current="page">Marcas</a>', html=True)
         self.assertContains(registered, "“Fabricante Época” foi cadastrada.")
-        self.assertContains(registered, '<strong class="brand-directory-name">Fabricante Época</strong>', html=True)
-        duplicate = self.client.post(brand_url, {"name": "fabricante-epoca"})
+        self.assertContains(registered, """
+            <div class="admin-brand-identity">
+                <strong class="brand-directory-name">Fabricante Época</strong>
+            </div>
+        """, html=True)
+        duplicate = self.client.post(add_brand_url, {"name": "fabricante-epoca"})
+        self.assertContains(duplicate, '<h1>Nova marca</h1>', html=True)
         self.assertContains(duplicate, "“Fabricante Época” já está cadastrada.")
         self.assertEqual(Brand.objects.filter(key="fabricanteepoca").count(), 1)
 
     def test_uploaded_logo_is_optimized_published_replaced_and_deleted(self):
         self.client.force_login(self.staff)
         brand_url = reverse("admin_brands")
-        self.assertContains(self.client.get(brand_url), 'enctype="multipart/form-data"')
+        add_brand_url = reverse("admin_add_brand")
+        self.assertContains(self.client.get(add_brand_url), 'enctype="multipart/form-data"')
         png = BytesIO()
         Image.new("RGBA", (1800, 900), (40, 50, 60, 96)).save(png, "PNG")
-        self.assertRedirects(self.client.post(brand_url, {
+        self.assertRedirects(self.client.post(add_brand_url, {
             "name": "Marca Aurora", "logo": SimpleUploadedFile("marca.png", png.getvalue(), content_type="image/png"),
         }), brand_url)
         brand = Brand.objects.get(name="Marca Aurora")
+        self.assertContains(self.client.get(brand_url), f'src="/media/{brand.logo_preview}"')
         originals = brand.logo_assets
         self.assertEqual(len(originals), 2)
         for filename, dimensions in ((brand.logo_file, (1440, 720)), (brand.logo_preview, (640, 320))):
@@ -207,8 +261,7 @@ class CatalogTests(TestCase):
 
     def test_invalid_logo_preserves_existing_brand_and_assets(self):
         self.client.force_login(self.staff)
-        brand_url = reverse("admin_brands")
-        invalid = self.client.post(brand_url, {
+        invalid = self.client.post(reverse("admin_add_brand"), {
             "name": "Outra marca", "logo": SimpleUploadedFile("imagem.png", b"nao e imagem", content_type="image/png"),
         })
         self.assertContains(invalid, "Envie uma imagem JPG, PNG ou WebP válida.")
@@ -298,10 +351,12 @@ class CatalogTests(TestCase):
 
     def test_watch_metadata_is_saved_validated_and_editable(self):
         self.client.force_login(self.staff)
-        self.client.post(reverse("admin_brands"), {"name": "Fabricante Época"})
+        add_brand_url = reverse("admin_add_brand")
+        self.client.post(add_brand_url, {"name": "Fabricante Época"})
         brand = Brand.objects.get(name="Fabricante Época")
         add_url = reverse("admin_add")
         add_form = self.client.get(add_url)
+        self.assertContains(add_form, f'<a class="brand-registration-link" href="{add_brand_url}">Cadastrar uma marca</a>', html=True)
         self.assertContains(add_form, '<select name="brand" required id="id_brand">')
         self.assertContains(add_form, '<select name="line" required id="id_line">')
         self.assertContains(add_form, f'<option value="{brand.pk}">{brand.name}</option>', html=True)
@@ -851,7 +906,7 @@ class CatalogFilterTests(TestCase):
 
         self.assertContains(self.client.get(url, query), "data-watch-dialog")
         self.assertNotContains(fragment, "data-watch-dialog")
-        self.assertContains(fragment, 'aria-haspopup="dialog"', count=1)
+        self.assertContains(fragment, 'aria-haspopup="dialog"', count=3)
         self.assertContains(fragment, '<template data-watch-details>', count=1)
         self.assertContains(fragment, f'id="watch-gallery-{self.sport.pk}-dialog"', count=1)
         self.assertContains(fragment, 'src="/media/capa.webp"', count=2)
@@ -859,15 +914,31 @@ class CatalogFilterTests(TestCase):
         self.assertContains(fragment, "Caixa de aço escovado.")
         self.assertNotContains(fragment, "Pulseira em couro.")
 
-    def test_whatsapp_message_uses_watch_fields_in_catalog_and_fragment(self):
+    def test_whatsapp_seller_choices_and_watch_messages(self):
         path = reverse("watch_detail", args=[self.sport.pk])
         origin = "https://catalogo.example"
         message = f"Olá, estou interessado no relógio Edição Atlântico (Órbita, Premium, Série 42, Unissex).\n{origin}{path}"
-        contact = f'https://wa.me/5541991942228?text={quote(message, safe="")}'
+        sellers = (
+            ("Maycon", "5541988703199"),
+            ("Alessandro", "5541999898735"),
+            ("Rhayane", "5541991140511"),
+            ("Adriana", "5541984140991"),
+        )
         with self.settings(APP_ORIGIN=origin):
-            for params in ({}, {"linha": "premium", "fragmento": "1"}):
-                response = self.client.get(reverse("catalog"), params)
-                self.assertContains(response, f'href="{contact}"', count=2)
+            catalog = self.client.get(reverse("catalog"))
+            fragment = self.client.get(reverse("catalog"), {"linha": "premium", "fragmento": "1"})
             legacy_path = reverse("watch_detail", args=[self.legacy.pk])
             legacy_message = f"Olá, estou interessado no relógio Relógio antigo.\n{origin}{legacy_path}"
-            self.assertContains(self.client.get(legacy_path), quote(legacy_message, safe=""))
+            detail = self.client.get(legacy_path)
+
+        for response in (catalog, fragment):
+            self.assertContains(response, f'href="{path}#vendedores"', count=2)
+            self.assertContains(response, f'data-watch-contact="{quote(message, safe="")}"', count=2)
+        self.assertContains(catalog, 'id="seletor-vendedor"', count=1)
+        self.assertNotContains(fragment, 'id="seletor-vendedor"')
+        self.assertContains(detail, f'href="{legacy_path}#vendedores"')
+        for name, number in sellers:
+            link = f"https://wa.me/{number}"
+            self.assertContains(catalog, f'href="{link}"', count=1)
+            self.assertContains(catalog, f'aria-label="Falar com {name} no WhatsApp"', count=1)
+            self.assertContains(detail, f'href="{link}?text={quote(legacy_message, safe="")}"', count=1)

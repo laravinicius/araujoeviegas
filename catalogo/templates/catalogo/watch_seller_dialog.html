@@ -1,0 +1,7 @@
+<dialog class="watch-dialog seller-dialog" id="seletor-vendedor" aria-labelledby="seller-dialog-title">
+  {% include "catalogo/dialog_toolbar.html" with close_label="Fechar seleção de vendedor" only %}
+  <div class="watch-dialog-details">
+    <h2 id="seller-dialog-title">Escolha um vendedor</h2>
+    {% include "catalogo/watch_sellers.html" with sellers=sellers only %}
+  </div>
+</dialog>

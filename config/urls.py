@@ -26,6 +26,7 @@ urlpatterns = [
         template_name="catalogo/password.html", success_url=reverse_lazy("admin_index"),
     )), name="admin_password"),
     path("admin/marcas/", views.admin_brands, name="admin_brands"),
+    path("admin/marcas/nova/", views.edit_brand, name="admin_add_brand"),
     path("admin/marcas/<int:pk>/editar/", views.edit_brand, name="admin_edit_brand"),
     path("admin/marcas/<int:pk>/excluir/", views.delete_brand, name="admin_delete_brand"),
     path("admin/relogios/novo/", views.edit_watch, name="admin_add"),

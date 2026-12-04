@@ -1,4 +1,4 @@
-# Araujo & Viegas | Catálogo de relógios
+# Araujo & Viegas | Loja de relógios
 
 A vitrine abre em `/`. **Ver coleção completa** leva à seção com todos os relógios publicados, incluindo busca, filtros e ordenação. **Ver marcas** abre a grade em `/marcas/`. Ao escolher ou trocar de marca, selecione **Linha Premium** ou **Linha C** no popup para ver os relógios correspondentes.
 
@@ -18,6 +18,16 @@ docker compose exec app python manage.py createsuperuser
 ```
 
 Execute a criação de usuário somente se ainda não houver uma conta. Para alterar a senha, use o menu do portal. A vitrine abre em http://localhost:8080 e o portal em http://localhost:8080/admin/. Para parar o projeto e manter os dados, use `docker compose stop`.
+
+## Linux por IP na rede local
+
+Copie `.env.ip.example` para `.env.ip`. Em `CATALOG_BIND_IP`, informe o IPv4 local do servidor. Em `CATALOG_PORT`, informe uma porta TCP livre, como `8081`.
+
+```sh
+docker compose --env-file .env.ip -f compose.yaml -f compose.ip.yaml up -d --build --wait
+```
+
+A vitrine e o portal abrem em `http://<IP-do-servidor>:<porta>/` e `http://<IP-do-servidor>:<porta>/admin/`. O Docker Compose usa o projeto `araujoeviegas` e mantém o banco e as mídias em volumes próprios.
 
 ## Linux com DuckDNS
 
